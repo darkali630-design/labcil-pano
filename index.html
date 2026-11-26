@@ -265,7 +265,7 @@ function err(code,msg){var e=new Error(msg||code);e.code=code;return e}
 var gisP=null,tc=null,waitTok=[];
 function loadGis(){if(!gisP)gisP=new Promise(function(ok,no){if(window.google&&google.accounts&&google.accounts.oauth2)return ok();var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=function(){ok()};s.onerror=function(){gisP=null;no(err('gis','Google giriş kütüphanesi yüklenemedi'))};document.head.append(s)});return gisP}
 function finishTok(fn){var w=waitTok;waitTok=[];w.forEach(fn)}
-function client(){if(tc)return tc;tc=google.accounts.oauth2.initTokenClient({client_id:CFG.cid,scope:SCOPE,
+function client(){if(tc)return tc;tc=google.accounts.oauth2.initTokenClient({client_id:CFG.cid,scope:SCOPE,include_granted_scopes:false,
   callback:function(r){if(r&&r.access_token&&google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE)){tok={t:r.access_token,exp:Date.now()+(Number(r.expires_in)||3600)*1000};ls('lp_tok',JSON.stringify(tok));finishTok(function(x){x[0](tok.t)})}else finishTok(function(x){x[1](err('login_failed',(r&&(r.error_description||r.error))||'Okuma izni verilmedi'))})},
   error_callback:function(r){finishTok(function(x){x[1](err('login_failed',r&&r.type==='popup_closed'?'Giriş penceresi kapatıldı':(r&&r.type)||''))})}});return tc}
 function signIn(){return loadGis().then(function(){return new Promise(function(ok,no){waitTok.push([ok,no]);client().requestAccessToken({prompt:''})})})}
